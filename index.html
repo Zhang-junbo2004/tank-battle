@@ -663,12 +663,16 @@
     }
 
     loop(now) {
-      this.lastTime = now;
-      if (this.state === 'playing' && !this.paused) {
-        this.update(now);
+      try {
+        this.lastTime = now;
+        if (this.state === 'playing' && !this.paused) {
+          this.update(now);
+        }
+        this.draw();
+        this.frame++;
+      } catch (e) {
+        console.error('Game loop error:', e);
       }
-      this.draw();
-      this.frame++;
       requestAnimationFrame(this.loop);
     }
 
@@ -807,7 +811,7 @@
       // Tiles below tanks
       for (let y = 0; y < GRID; y++) {
         for (let x = 0; x < GRID; x++) {
-          const t = this.tiles[y][x];
+          const t = this.tiles[y]?.[x];
           if (t === T_BRICK || t === T_STEEL || t === T_WATER || t === T_ICE) {
             this.drawTile(x, y, t);
           }
@@ -827,7 +831,7 @@
       // Bushes (overlay above tanks)
       for (let y = 0; y < GRID; y++) {
         for (let x = 0; x < GRID; x++) {
-          if (this.tiles[y][x] === T_BUSH) this.drawBush(x, y);
+          if (this.tiles[y]?.[x] === T_BUSH) this.drawBush(x, y);
         }
       }
 
